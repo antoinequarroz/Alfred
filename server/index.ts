@@ -19,6 +19,7 @@ import { CalendarService } from './service.js';
 import { Store } from './store.js';
 import { PushService } from './push/service.js';
 import { VideoService } from './video/service.js';
+import { CairnLinks } from './suite.js';
 
 // Erreurs imprévues du serveur envoyées à Orbi, seulement si SENTRY_DSN est réglé.
 await startErrorReporting();
@@ -76,6 +77,10 @@ const app = createApp({
   secureCookies: config.production,
   sessionDays: config.sessionDays,
   embedOrigins: config.embedOrigins,
+  suite: {
+    publicUrl: config.publicUrl, cairnUrl: config.cairnUrl, timezone: config.timezone,
+    cairn: new CairnLinks({ url: config.cairnUrl, token: config.suiteToken }),
+  },
 });
 
 // App web compilée (dist/web), avec repli sur index.html pour le routage côté client.
@@ -126,6 +131,9 @@ console.log(video.configured
 console.log(payments.configured
   ? `[alfred] paiement en ligne : Stripe (${payments.state().mode === 'live' ? 'mode réel' : 'mode test'}), ${payments.paymentMethods.join(' + ')}`
   : '[alfred] paiement en ligne non configuré (réglable dans l’app : Rendez-vous > Réglages)');
+console.log(config.suiteToken.length >= 32
+  ? `[alfred] notes liées : Cairn sur ${config.cairnUrl}`
+  : `[alfred] notes liées de Cairn inactives (SUITE_TOKEN ${config.suiteToken ? 'fait moins de 32 caractères' : 'absent'}) : le bouton « Note de réunion » ouvre quand même ${config.cairnUrl}`);
 if (compte) console.log(`[alfred] connexion par le Compte Postmelo active (${compte.issuer}, retour ${compte.redirectUri})`);
 else if (process.env.COMPTE_URL?.trim()) console.warn('[alfred] COMPTE_URL est réglé mais la connexion par le Compte Postmelo reste inactive : COMPTE_CLIENT_SECRET manque ou fait moins de 32 caractères');
 for (const notice of connectionsState.notices) console.warn(`[alfred] ${notice}`);

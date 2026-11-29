@@ -249,3 +249,12 @@ export function BlurIcon() {
     </svg>
   );
 }
+
+export function NoteIcon() {
+  return (
+    <svg {...base}>
+      <path d="M4 2.25h5.5L12.5 5.25v8.5H4z" />
+      <path d="M9.25 2.5v3h3M6 8.25h4.5M6 10.75h3" />
+    </svg>
+  );
+}

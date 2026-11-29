@@ -4,7 +4,7 @@ import type {
   CalendarInfo, CaldavSaveResult, CaldavSettingsInput, ConnectionsState, ConnectionTest, EditScope, EventInput, Occurrence, PublicSlots,
   PaymentSettingsInput, PaymentSettingsState,
   PushPrefs, PushState, PushTestResult, SmtpSaveResult, SmtpSettingsInput, SyncStatus, VideoAdminState, VideoRoom, VideoRoomInput, VideoSettings,
-  LinkInfo, PersonDetail, PersonSummary,
+  LinkInfo, PersonDetail, PersonSummary, EventSuiteInfo,
   ApiToken, ApiTokenCreated, ApiTokenKind,
 } from '../../shared/types';
 
@@ -33,6 +33,11 @@ export const api = {
     if (occurrenceId) q.set('occurrenceId', occurrenceId);
     return request<{ ok: true }>('DELETE', `/api/events/${encodeURIComponent(id)}?${q}`);
   },
+  /** Adresse de l'événement, lien « Note de réunion » et notes liées de Cairn. */
+  eventSuite: (id: string, occurrenceId: string | null) =>
+    request<EventSuiteInfo>('GET', `/api/events/${encodeURIComponent(id)}/suite${occurrenceId ? `?occurrenceId=${encodeURIComponent(occurrenceId)}` : ''}`),
+  /** L'occurrence que désigne une adresse /evenements/… (lien retour d'une note Cairn). */
+  eventByPath: (path: string) => request<Occurrence>('GET', `/api/events/by-path?path=${encodeURIComponent(path)}`),
   syncStatus: () => request<SyncStatus>('GET', '/api/sync'),
   sync: () => request<SyncStatus>('POST', '/api/sync'),
 };

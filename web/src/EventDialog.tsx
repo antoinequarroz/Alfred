@@ -4,7 +4,7 @@ import { videoApi } from './api';
 import { addDays, combine, dateKey, parseDateKey, timeKey } from './dates';
 import { ExternalIcon, VideoIcon } from './icons';
 import { draftError, REPEAT_LABELS, type Draft } from './model';
-import { LinksPanel } from './people/Links';
+import { EventNotes } from './people/EventNotes';
 
 interface Props {
   initial: Draft;
@@ -166,8 +166,8 @@ export function EventDialog({ initial, calendars, busy, onSave, onDelete, onClos
 
             {d.occ && (
               <div className="row links-row">
-                <span className="label">Notes Cairn</span>
-                <LinksPanel source={{ eventId: d.occ.eventId }} compact />
+                <span className="label">Notes liées</span>
+                <EventNotes eventId={d.occ.eventId} occurrenceId={d.occ.occurrenceId} />
               </div>
             )}
 

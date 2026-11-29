@@ -162,6 +162,19 @@ export function App({ onLogout }: { onLogout: () => void }) {
     };
   }, [loadEvents, loadMeta]);
 
+  // Lien retour d'une note Cairn (/evenements/<uid>[/<occurrence>]) : ouvrir l'événement à sa date.
+  useEffect(() => {
+    const path = location.pathname;
+    if (!path.startsWith('/evenements/')) return;
+    history.replaceState(null, '', '/' + location.search);
+    setSectionState('calendar');
+    api.eventByPath(path).then((o) => {
+      const occ = toOcc(o);
+      setCursor(occ.startDate);
+      setDraft(draftFromOcc(occ));
+    }, showError);
+  }, [showError]);
+
   useEffect(() => localStorage.setItem('alfred:view', view), [view]);
   useEffect(() => setMiniCursor(cursor), [cursor]);
 

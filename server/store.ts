@@ -146,6 +146,12 @@ export class Store {
     return this.db.get<EventRow>('SELECT id, calendar_id, href, etag, uid, ics FROM events WHERE id = ? AND space_id = ?', id, this.space);
   }
 
+  /** Événement par son UID iCalendar (le plus récemment modifié s'il figure dans plusieurs calendriers). */
+  findEventByUid(uid: string): EventRow | undefined {
+    return this.db.get<EventRow>(
+      'SELECT id, calendar_id, href, etag, uid, ics FROM events WHERE uid = ? AND space_id = ? ORDER BY modified_at DESC, id LIMIT 1', uid, this.space);
+  }
+
   /** Paires href → etag d'un calendrier, pour comparer avec le serveur. */
   etagsForCalendar(calendarId: string): Map<string, { id: string; etag: string | null }> {
     const rows = this.db.all<{ id: string; href: string; etag: string | null }>(
