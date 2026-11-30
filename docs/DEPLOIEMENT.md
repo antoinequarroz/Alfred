@@ -114,7 +114,7 @@ Ouvrir https://alfred.postmelo.ch et se connecter. Les calendriers iCloud appara
 
 ### La visio
 
-Le serveur de visio (LiveKit) est un second conteneur du même fichier compose, `alfred-livekit`, limité à 256 Mo et 1 cœur.
+Le serveur de visio (LiveKit) est un second conteneur du même fichier compose, `alfred-livekit`, limité à 768 Mo et 2 cœurs (VPS de 4 cœurs et 8 Go depuis le 30.11.2026).
 
 1. **Clés et démarrage** : `bash /opt/alfred/deploy/visio.sh`. Sans question : crée les clés partagées (dans `.env` et `.env.livekit`, lisibles par toi seul), relève l'adresse publique du VPS, démarre les deux conteneurs. Relançable.
 2. **Pare-feu** : ouvrir l'audio et la vidéo, `sudo ufw allow 7882/udp` et `sudo ufw allow 7881/tcp`. Rien d'autre n'est exposé.
