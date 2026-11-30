@@ -83,7 +83,8 @@ wait_sites() {
   sites_ok
 }
 
-latest_backup() { ls -1t "$1".bak-*-$SUFFIX 2>/dev/null | head -1 || true; }
+# La date est dans le nom (bak-AAAA-MM-JJ-HHMM) : on trie sur le nom, pas sur la date du fichier (cp -p la conserve).
+latest_backup() { local f last=""; for f in "$1".bak-*-"$SUFFIX"; do [[ -e "$f" ]] && last=$f; done; printf '%s\n' "$last"; }
 
 restore() {
   local cf ov
