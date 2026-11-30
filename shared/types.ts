@@ -740,6 +740,26 @@ export interface LinkInfo {
   createdAt: string;
 }
 
+/** Note de Cairn qui renvoie vers un événement (titres et adresses seulement, jamais le contenu). */
+export interface CairnNote {
+  id: string;
+  title: string;
+  updatedAt: string;
+  url: string;
+}
+
+/** Notes liées demandées à Cairn : 'off' sans SUITE_TOKEN, 'error' si Cairn n'a pas répondu. */
+export type LinkedNotes = { state: 'ok'; notes: CairnNote[] } | { state: 'off' } | { state: 'error'; message: string };
+
+/** GET /api/events/:id/suite : l'événement dans la suite PostMelo (CAIRN-175). */
+export interface EventSuiteInfo {
+  /** Adresse stable de l'événement (ou de l'occurrence d'une série) dans Alfred. */
+  eventUrl: string;
+  /** Page « Note de réunion » de Cairn, préremplie. */
+  meetingUrl: string;
+  notes: LinkedNotes;
+}
+
 /** Ce qu'une adresse media://alfred/… désigne (GET /api/v1/resolve). */
 export interface ResolvedAddress {
   address: string;

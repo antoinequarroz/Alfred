@@ -49,7 +49,9 @@ export const config = {
   /** Adresse de Cairn : ses liens de notes deviennent des adresses media://cairn/note/<id>. */
   /** Origines qui affichent Alfred dans un cadre : Lamio pour ses appels (ALFRED-313). Séparées par des virgules. */
   embedOrigins: (process.env.ALFRED_EMBED_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter((s) => /^https?:\/\/[^/\s'";]+$/.test(s)),
-  cairnUrl: (process.env.CAIRN_URL || 'https://cairn.antoinequarroz.ch').replace(/\/+$/, ''),
+  cairnUrl: (process.env.CAIRN_URL || 'https://cairn.postmelo.ch').replace(/\/+$/, ''),
+  /** Secret partagé avec Cairn pour la rubrique « Notes liées » (le même SUITE_TOKEN des deux côtés, 32 caractères au moins). */
+  suiteToken: (process.env.SUITE_TOKEN ?? '').trim(),
 };
 
 /**

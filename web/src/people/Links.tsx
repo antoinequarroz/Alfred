@@ -24,7 +24,11 @@ function linkLabel(l: LinkInfo): string {
  * Liens d'un objet (fiche Personne, événement) vers une note Cairn ou une page web : on colle
  * le lien de la note ouverte dans Cairn, il s'enregistre comme adresse media://cairn/note/<id>.
  */
-export function LinksPanel({ source, initial, compact }: { source: LinkSource; initial?: LinkInfo[]; compact?: boolean }) {
+export function LinksPanel({ source, initial, compact, onLinks }: {
+  source: LinkSource; initial?: LinkInfo[]; compact?: boolean;
+  /** Appelé à chaque changement de la liste (la rubrique « Notes liées » évite ainsi les doublons). */
+  onLinks?: (links: LinkInfo[]) => void;
+}) {
   const [links, setLinks] = useState<LinkInfo[] | null>(initial ?? null);
   const [adding, setAdding] = useState(false);
   const [target, setTarget] = useState('');
@@ -44,6 +48,10 @@ export function LinksPanel({ source, initial, compact }: { source: LinkSource; i
   useEffect(() => {
     if (!initial) void load();
   }, [initial, load]);
+
+  useEffect(() => {
+    if (links) onLinks?.(links);
+  }, [links, onLinks]);
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();

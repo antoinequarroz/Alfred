@@ -14,6 +14,12 @@ function takeSignInError(): string | null {
   return message.slice(0, 200) || null;
 }
 
+/** Connexion par le compte : revenir sur l'événement demandé (lien retour d'une note Cairn). */
+function compteStart(): string {
+  const path = location.pathname;
+  return path.startsWith('/evenements/') ? `/api/auth/compte/start?next=${encodeURIComponent(path)}` : '/api/auth/compte/start';
+}
+
 function Login({ onDone, compte }: { onDone: () => void; compte: boolean }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(takeSignInError);
@@ -39,7 +45,7 @@ function Login({ onDone, compte }: { onDone: () => void; compte: boolean }) {
         <p className="login-sub">Calendrier personnel</p>
         {compte && (
           <>
-            <a className="btn primary wide" href="/api/auth/compte/start">Continuer avec mon Compte Postmelo</a>
+            <a className="btn primary wide" href={compteStart()}>Continuer avec mon Compte Postmelo</a>
             <p className="login-or"><span>ou avec le mot de passe d’Alfred</span></p>
           </>
         )}

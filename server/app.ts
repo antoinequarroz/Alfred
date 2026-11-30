@@ -25,6 +25,7 @@ import { ForbiddenError, NotFoundError, type CalendarService } from './service.j
 import { toCalendarInfo, type Store } from './store.js';
 import { PaymentSettingsError, type PaymentsService } from './payments/service.js';
 import { registerPaymentRoutes } from './payments/routes.js';
+import { CairnLinks, eventPath, findOccurrence, meetingUrl, parseEventPath } from './suite.js';
 import { DEFAULT_VIDEO_LIMITS, registerAdminVideoRoutes, registerPublicVideoRoutes, type VideoLimits } from './video/routes.js';
 import { VideoError, VideoService } from './video/service.js';
 
@@ -58,6 +59,11 @@ export interface AppDeps {
   people?: PeopleService;
   /** Jetons de l'API v1 et des flux iCalendar. Par défaut : sur la même base. */
   tokens?: ApiTokens;
+  /**
+   * Suite PostMelo (CAIRN-175) : adresse publique d'Alfred (lien retour des notes de réunion),
+   * adresse de Cairn et client des notes liées. Par défaut : localhost, Cairn sans jeton.
+   */
+  suite?: { publicUrl: string; cairnUrl: string; cairn: CairnLinks; timezone: string };
   /**
    * Origines qui peuvent afficher Alfred dans un cadre (Lamio, pour ses appels : ALFRED-313).
    * Vide : personne (frame-ancestors 'none').
@@ -94,7 +100,11 @@ export function createApp(deps: AppDeps): Hono {
       return null;
     }
   })();
-  const people = deps.people ?? new PeopleService({ db: store.db, store, booking, cairnUrl: 'https://cairn.antoinequarroz.ch' });
+  const people = deps.people ?? new PeopleService({ db: store.db, store, booking, cairnUrl: 'https://cairn.postmelo.ch' });
+  const suite = deps.suite ?? {
+    publicUrl: 'http://localhost', cairnUrl: 'https://cairn.postmelo.ch', timezone: 'Europe/Zurich',
+    cairn: new CairnLinks({ url: 'https://cairn.postmelo.ch', token: '' }),
+  };
   const throttle = new LoginThrottle();
   const app = new Hono();
 
@@ -208,7 +218,9 @@ export function createApp(deps: AppDeps): Hono {
   app.get(START_PATH, async (c) => {
     if (!compte) return c.json({ error: 'Introuvable' }, 404);
     try {
-      const { url, cookie } = await startSignIn({}, compte);
+      // Retour après connexion : seulement vers l'adresse d'un événement (lien venu d'une note Cairn).
+      const next = c.req.query('next') ?? '';
+      const { url, cookie } = await startSignIn(parseEventPath(next) ? { next } : {}, compte);
       setCookie(c, PENDING_COOKIE, cookie, { httpOnly: true, secure: deps.secureCookies, sameSite: 'Lax', path: '/', maxAge: PENDING_MAX_AGE });
       return c.redirect(url);
     } catch (err) {
@@ -287,6 +299,32 @@ export function createApp(deps: AppDeps): Hono {
     if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to <= from) throw new BadRequest('Période invalide');
     if (to.getTime() - from.getTime() > MAX_RANGE_MS) throw new BadRequest('Période trop longue');
     return c.json(store.occurrences(from, to));
+  });
+
+  // --- suite PostMelo : note de réunion et notes liées (CAIRN-175) -----------
+
+  /** Ce qu'il faut pour la rubrique « Notes liées » : l'adresse de l'événement, le lien vers Cairn, les notes. */
+  app.get('/api/events/:id/suite', async (c) => {
+    const ev = store.getEvent(c.req.param('id'));
+    if (!ev) throw new NotFoundError('Événement introuvable');
+    const occurrenceId = c.req.query('occurrenceId') || null;
+    const occ = findOccurrence(store, ev, occurrenceId);
+    if (!occ) throw new NotFoundError('Événement introuvable');
+    const eventUrl = suite.publicUrl + eventPath(ev.uid, occ.recurring ? occ.occurrenceId : null);
+    return c.json({
+      eventUrl,
+      meetingUrl: meetingUrl(suite.cairnUrl, occ, eventUrl, suite.timezone),
+      notes: await suite.cairn.notesFor(eventUrl),
+    }, 200, { 'Cache-Control': 'no-store' });
+  });
+
+  /** L'occurrence que désigne une adresse /evenements/… (ouverte depuis une note Cairn). */
+  app.get('/api/events/by-path', (c) => {
+    const target = parseEventPath(c.req.query('path') ?? '');
+    const ev = target ? store.findEventByUid(target.uid) : undefined;
+    const occ = ev ? findOccurrence(store, ev, target!.occurrenceId) : null;
+    if (!occ) throw new NotFoundError('Cet événement n’existe plus dans Alfred');
+    return c.json(occ);
   });
 
   app.post('/api/events', async (c) => {

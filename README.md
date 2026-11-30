@@ -59,4 +59,5 @@ npm run build && npm start
 - [API de la prise de rendez-vous](docs/API-RDV.md) : routes, formes JSON et codes d'erreur
 - [API v1 en lecture et flux iCalendar](docs/API.md) : jetons, calendriers, événements, occupation, réservations
 - [Déploiement sur le VPS](docs/DEPLOIEMENT.md) : pas à pas, avec le mot de passe d'application iCloud
+- [Notes de réunion Cairn](docs/SUITE.md) : bouton « Note de réunion », notes liées, adresse d'un événement
 - [Audit de faisabilité](docs/AUDIT.md) : l'étude de départ
