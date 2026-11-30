@@ -25,5 +25,5 @@ Elle suit l'UID iCalendar, qui ne change ni avec iCloud ni en changeant de calen
 | Variable | Rôle |
 | --- | --- |
 | `CAIRN_URL` | Adresse de Cairn. Défaut : `https://cairn.postmelo.ch`. Pas d'ancienne adresse qui redirige : le jeton ne suit pas une redirection. |
-| `SUITE_TOKEN` | Le même secret que `SUITE_TOKEN` dans le `deploy/.env` de Cairn, 32 caractères au moins (`openssl rand -hex 32`). Vide : le bouton marche, la rubrique ne montre que les liens collés à la main. |
+| `SUITE_TOKEN` | Le même secret que `SUITE_TOKEN` dans le `.env` de Cairn (à la racine de son dépôt, ~/cairn/.env sur le VPS), 32 caractères au moins (`openssl rand -hex 32`). Vide : le bouton marche, la rubrique ne montre que les liens collés à la main. |
 | `ALFRED_PUBLIC_URL` | Adresse publique d'Alfred, base des adresses d'événement. Défaut : `https://alfred.postmelo.ch`. Elle doit figurer dans `SUITE_APPS` de Cairn (c'est le cas par défaut), sinon Cairn ignore le lien retour. |
