@@ -363,11 +363,12 @@ kbd {
 }
 .brand { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 6px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 
-/* Menu des apps de la suite PostMelo, à droite du nom. */
-.suite-menu { position: relative; margin-left: auto; }
+/* Menu des apps de la suite PostMelo, à droite du nom ; la liste prend la largeur de la barre. */
+.brand { position: relative; }
+.suite-menu { margin-left: auto; }
 .suite-btn { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--r); background: none; color: var(--faint); cursor: pointer; }
 .suite-btn:hover, .suite-btn.open { background: var(--bg-hover); color: var(--text); }
-.suite-pop { position: absolute; top: 34px; right: 0; z-index: 50; width: 248px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.suite-pop { position: absolute; top: 34px; left: 0; right: 0; z-index: 50; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .suite-title { margin: 0; padding: 4px 8px 6px; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); }
 .suite-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; color: var(--text); text-decoration: none; }
 .suite-item:hover { background: var(--bg-hover); }
