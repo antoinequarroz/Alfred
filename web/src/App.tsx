@@ -7,6 +7,7 @@ import { CalendarIcon, Chevron, ClockIcon, GearIcon, MenuIcon, PlusIcon, UsersIc
 import { draftFromOcc, draftToInput, movedInput, newDraft, toOcc, type CalendarMap, type Draft, type Occ } from './model';
 import { MiniMonth, monthGrid, MonthView } from './MonthView';
 import { Logo } from './Logo';
+import { SuiteMenu } from './SuiteMenu';
 import { MoonIcon, SunIcon, ThemeSwitch, useTheme } from './theme';
 import { WeekView } from './WeekView';
 
@@ -296,6 +297,7 @@ export function App({ onLogout }: { onLogout: () => void }) {
         <div className="brand">
           <Logo />
           <span>Alfred</span>
+          <SuiteMenu />
         </div>
         <nav className="side-nav" aria-label="Rubriques">
           <button className={section === 'calendar' ? 'active' : ''} aria-current={section === 'calendar' ? 'page' : undefined} onClick={() => setSection('calendar')}>

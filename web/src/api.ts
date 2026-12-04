@@ -7,6 +7,7 @@ import type {
   LinkInfo, PersonDetail, PersonSummary, EventSuiteInfo,
   ApiToken, ApiTokenCreated, ApiTokenKind,
 } from '../../shared/types';
+import type { SuiteApp } from '../../shared/suite-apps';
 
 import { ApiError, requestJson } from './http';
 
@@ -38,6 +39,8 @@ export const api = {
     request<EventSuiteInfo>('GET', `/api/events/${encodeURIComponent(id)}/suite${occurrenceId ? `?occurrenceId=${encodeURIComponent(occurrenceId)}` : ''}`),
   /** L'occurrence que désigne une adresse /evenements/… (lien retour d'une note Cairn). */
   eventByPath: (path: string) => request<Occurrence>('GET', `/api/events/by-path?path=${encodeURIComponent(path)}`),
+  /** Les autres apps de la suite PostMelo, pour le menu à côté du logo. */
+  suiteApps: () => request<SuiteApp[]>('GET', '/api/suite/apps'),
   syncStatus: () => request<SyncStatus>('GET', '/api/sync'),
   sync: () => request<SyncStatus>('POST', '/api/sync'),
 };
