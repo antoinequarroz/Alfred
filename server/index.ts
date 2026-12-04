@@ -20,6 +20,7 @@ import { Store } from './store.js';
 import { PushService } from './push/service.js';
 import { VideoService } from './video/service.js';
 import { CairnLinks } from './suite.js';
+import { suiteApps } from '../shared/suite-apps.js';
 
 // Erreurs imprévues du serveur envoyées à Orbi, seulement si SENTRY_DSN est réglé.
 await startErrorReporting();
@@ -81,6 +82,7 @@ const app = createApp({
     publicUrl: config.publicUrl, cairnUrl: config.cairnUrl, timezone: config.timezone,
     cairn: new CairnLinks({ url: config.cairnUrl, token: config.suiteToken }),
   },
+  suiteApps: suiteApps(process.env, 'alfred'),
 });
 
 // App web compilée (dist/web), avec repli sur index.html pour le routage côté client.

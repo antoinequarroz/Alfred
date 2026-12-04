@@ -26,6 +26,7 @@ import { toCalendarInfo, type Store } from './store.js';
 import { PaymentSettingsError, type PaymentsService } from './payments/service.js';
 import { registerPaymentRoutes } from './payments/routes.js';
 import { CairnLinks, eventPath, findOccurrence, meetingUrl, parseEventPath } from './suite.js';
+import type { SuiteApp } from '../shared/suite-apps.js';
 import { DEFAULT_VIDEO_LIMITS, registerAdminVideoRoutes, registerPublicVideoRoutes, type VideoLimits } from './video/routes.js';
 import { VideoError, VideoService } from './video/service.js';
 
@@ -64,6 +65,8 @@ export interface AppDeps {
    * adresse de Cairn et client des notes liées. Par défaut : localhost, Cairn sans jeton.
    */
   suite?: { publicUrl: string; cairnUrl: string; cairn: CairnLinks; timezone: string };
+  /** Les autres apps de la suite, pour le menu à côté du logo (shared/suite-apps.ts). Par défaut : aucune. */
+  suiteApps?: SuiteApp[];
   /**
    * Origines qui peuvent afficher Alfred dans un cadre (Lamio, pour ses appels : ALFRED-313).
    * Vide : personne (frame-ancestors 'none').
@@ -302,6 +305,9 @@ export function createApp(deps: AppDeps): Hono {
   });
 
   // --- suite PostMelo : note de réunion et notes liées (CAIRN-175) -----------
+
+  /** Les autres apps de la suite (StickUp, TickUp, Cairn…), pour le menu à côté du logo. */
+  app.get('/api/suite/apps', (c) => c.json(deps.suiteApps ?? []));
 
   /** Ce qu'il faut pour la rubrique « Notes liées » : l'adresse de l'événement, le lien vers Cairn, les notes. */
   app.get('/api/events/:id/suite', async (c) => {
